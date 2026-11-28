@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>Radar de Ayudas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Las subvenciones abiertas que encajan con tu empresa, cada mañana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: barra de producto arriba; dos vistas por hash (buscar · asesorías). Las fichas de ayuda imitan un extracto de boletín oficial: código BDNS, órgano y plazo. */
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --sunk:#e9edf3; --fg:#141b2b; --muted:#5a6478; --line:#d6dce6;
+  --accent:#2448c9; --accent-fg:#ffffff; --accent-soft:#e3e9fb;
+  --amber:#b45309; --amber-soft:#fdf0dc; --good:#15803d; --good-soft:#dcf3e4; --bad:#b42318; --bad-soft:#fde5e2;
+  --f-display:"Familjen Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d121c; --surface:#151c2a; --sunk:#10161f; --fg:#e7ebf3; --muted:#97a1b5; --line:#283246;
+  --accent:#7d9bff; --accent-fg:#0b1430; --accent-soft:#1c2747;
+  --amber:#f2a65a; --amber-soft:#3a2914; --good:#5fd08a; --good-soft:#15301f; --bad:#ff8a7a; --bad-soft:#3a1a17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d121c; --surface:#151c2a; --sunk:#10161f; --fg:#e7ebf3; --muted:#97a1b5; --line:#283246;
+  --accent:#7d9bff; --accent-fg:#0b1430; --accent-soft:#1c2747;
+  --amber:#f2a65a; --amber-soft:#3a2914; --good:#5fd08a; --good-soft:#15301f; --bad:#ff8a7a; --bad-soft:#3a1a17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 64px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(2rem,5.2vw,3.3rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.6rem;font-weight:700}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:600}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:1.15rem}
+.logo svg{width:28px;height:28px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem}
+nav.tabs a:hover{background:var(--sunk);color:var(--fg)}
+nav.tabs a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero{display:flex;flex-direction:column;gap:10px;padding-block:18px 22px}
+.lede{color:var(--muted);max-width:64ch;font-size:1.04rem}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px var(--good-soft)}
+
+/* buscador */
+.finder{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.finder{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel.sticky{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:860px){.panel.sticky{position:static}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-weight:600;font-size:.86rem}
+select,input[type=search],textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:9px;padding:9px 10px;font:inherit;font-size:.92rem}
+.seg{display:flex;gap:4px;background:var(--sunk);padding:3px;border-radius:9px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:600 .84rem var(--f-body);padding:7px 6px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.summary{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.summary b{font-family:var(--f-display);font-size:2.2rem;line-height:1}
+.results{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+.card .meta{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.78rem;color:var(--muted)}
+.card h3{font-family:var(--f-body);font-weight:600;font-size:.98rem;line-height:1.35}
+.card .org{font-size:.84rem;color:var(--muted)}
+.card .side{text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end;min-width:110px}
+.card .money{font-family:var(--f-mono);font-size:.95rem}
+.card .why{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.card .links{grid-column:1/-1;display:flex;gap:14px;font-size:.84rem;flex-wrap:wrap}
+@media (max-width:560px){.card{grid-template-columns:minmax(0,1fr)}.card .side{align-items:flex-start;text-align:left}}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.p-urgent{background:var(--bad-soft);color:var(--bad)}
+.p-soon{background:var(--amber-soft);color:var(--amber)}
+.p-ok{background:var(--good-soft);color:var(--good)}
+.p-info{background:var(--accent-soft);color:var(--accent)}
+.p-ghost{background:var(--sunk);color:var(--muted)}
+.code{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.btn{border:0;background:var(--accent);color:var(--accent-fg);font:600 .9rem var(--f-body);padding:10px 16px;border-radius:9px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn.small{padding:6px 11px;font-size:.8rem}
+.more{align-self:center}
+.note{font-size:.82rem;color:var(--muted)}
+
+/* asesorías */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:var(--sunk);font-weight:600}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover td,tbody tr.sel td{background:var(--accent-soft)}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-family:var(--f-display);font-size:1.9rem;line-height:1.05}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+
+/* plan */
+.doc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:start}
+@media (max-width:860px){.doc{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.toc a{color:var(--muted);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.doc article{display:flex;flex-direction:column;gap:34px;max-width:760px}
+.doc section{display:flex;flex-direction:column;gap:12px}
+.doc p,.doc li{max-width:68ch}
+.doc ul,.doc ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fact{border-top:3px solid var(--accent);background:var(--surface);padding:12px 14px;border-radius:0 0 10px 10px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fact b{display:block;font-family:var(--f-display);font-size:1.7rem;line-height:1.1}
+.fact span{font-size:.84rem;color:var(--muted)}
+.fact small{display:block;margin-top:6px;font-size:.74rem;color:var(--muted)}
+.odds{display:flex;flex-direction:column;gap:10px}
+.odd{display:grid;grid-template-columns:minmax(0,1fr) 160px 52px;gap:12px;align-items:center;font-size:.9rem}
+.odd .track{height:10px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.odd .fill{height:100%;background:var(--accent);border-radius:99px}
+.odd .v{font-family:var(--f-mono);text-align:right}
+@media (max-width:560px){.odd{grid-template-columns:minmax(0,1fr) 52px}.odd .track{grid-column:1/-1;grid-row:2}}
+.callout{background:var(--accent-soft);border-radius:12px;padding:14px 16px}
+footer{margin-top:40px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="16" cy="16" r="8" fill="none" stroke="var(--accent)" stroke-width="2" opacity=".5"/><path d="M16 16 L27 9" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="20" r="2.4" fill="var(--amber)"/></svg>
+      Radar de Ayudas
+    </div>
+    <nav class="tabs" aria-label="Secciones">
+      <a href="#buscar">Para empresas</a>
+      <a href="#asesorias">Para asesorías</a>
+    </nav>
+  </div>
+
+  <!-- ============ BUSCAR ============ -->
+  <section data-view="buscar">
+    <div class="hero">
+      <span class="live"><i></i><span id="liveTxt">Cargando datos oficiales…</span></span>
+      <h1>Las subvenciones que encajan con tu empresa, cada mañana</h1>
+      <p class="lede">Cada día se publican cientos de ayudas en España y casi ninguna pyme se entera a tiempo. Dinos dónde estás y a qué te dedicas: te enseñamos solo las que siguen abiertas y encajan contigo.</p>
+    </div>
+    <div class="finder">
+      <aside class="panel sticky" aria-label="Tu empresa">
+        <h3>Tu empresa</h3>
+        <div class="field"><label>Tipo</label>
+          <div class="seg" id="segTipo" role="group" aria-label="Tipo de empresa">
+            <button type="button" data-v="pyme" aria-pressed="true">Autónomo o pyme</button>
+            <button type="button" data-v="gran" aria-pressed="false">Gran empresa</button>
+          </div></div>
+        <div class="field"><label for="fCcaa">Comunidad</label><select id="fCcaa"></select></div>
+        <div class="field"><label for="fSector">Sector</label><select id="fSector"></select></div>
+        <div class="field"><label for="fQ">Palabra clave (opcional)</label><input type="search" id="fQ" placeholder="digitalización, contratación, placas solares…"></div>
+        <div class="field"><label for="fOrden">Ordenar por</label><select id="fOrden"><option value="fin">Cierra antes</option><option value="dinero">Más presupuesto</option><option value="nueva">Más recientes</option></select></div>
+        <p class="note">Ejemplo cargado: una pyme de Galicia de cualquier sector. Cambia los datos por los tuyos.</p>
+      </aside>
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div class="summary"><b id="nRes">–</b><span class="muted" id="sumTxt">ayudas abiertas para ti</span></div>
+        <div class="results" id="results"><div class="empty">Cargando convocatorias de la Base de Datos Nacional de Subvenciones…</div></div>
+        <button class="btn ghost more" id="btnMore" type="button" hidden>Ver más</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ASESORÍAS ============ -->
+  <section data-view="asesorias" hidden>
+    <div class="hero">
+      <span class="eyebrow">El negocio de verdad está aquí</span>
+      <h1>Tu cartera de clientes, cruzada cada mañana con todas las ayudas de España</h1>
+      <p class="lede">Una asesoría lleva entre 50 y 500 empresas. Sube la lista con su comunidad y sector, y Radar te dice cada día qué cliente puede pedir qué ayuda antes de que cierre. Tú cobras por tramitarla. Los clientes de abajo son un ejemplo.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="split" style="margin-top:18px">
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <h3>Cartera de ejemplo · toca un cliente</h3>
+        <div class="tbl"><table><thead><tr><th>Cliente (ejemplo)</th><th>Comunidad</th><th>Sector</th><th>Ayudas</th><th>Cierra antes</th></tr></thead><tbody id="cliBody"></tbody></table></div>
+        <p class="note">Con 1 de cada 10 oportunidades tramitada al 5% de comisión, ver abajo cuánto factura la asesoría.</p>
+      </div>
+      <div class="panel" style="min-width:0">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3 id="cliName">–</h3><span class="note" id="cliSub"></span></div>
+        <div class="results" id="cliResults"></div>
+        <div class="callout" id="emailPrev"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <footer>Datos: Sistema Nacional de Publicidad de Subvenciones y Ayudas Públicas (BDNS, infosubvenciones.es), reutilizados según su aviso legal. Pueden cambiar o corregirse: confirma siempre en la convocatoria oficial antes de solicitar. <span id="footUpd"></span></footer>
+</div>
+
+<script>
+const CCAA=[["ES11","Galicia"],["ES12","Asturias"],["ES13","Cantabria"],["ES21","País Vasco"],["ES22","Navarra"],["ES23","La Rioja"],["ES24","Aragón"],["ES30","Madrid"],["ES41","Castilla y León"],["ES42","Castilla-La Mancha"],["ES43","Extremadura"],["ES51","Cataluña"],["ES52","Comunitat Valenciana"],["ES53","Illes Balears"],["ES61","Andalucía"],["ES62","Región de Murcia"],["ES63","Ceuta"],["ES64","Melilla"],["ES70","Canarias"]];
+const ccaaName=Object.fromEntries(CCAA);
+const GRUPOS=[["agro","Agricultura, ganadería y pesca"],["industria","Industria y energía"],["construccion","Construcción y reformas"],["comercio","Comercio y talleres de vehículos"],["transporte","Transporte y logística"],["hosteleria","Hostelería y turismo"],["tic","Tecnología, medios y comunicación"],["profesional","Servicios profesionales y finanzas"],["administrativo","Servicios a empresas"],["educacion","Educación y formación"],["sanidad","Salud y servicios sociales"],["cultura","Cultura, ocio y deporte"],["otros","Otros servicios (peluquería, reparaciones…)"]];
+const grupoName=Object.fromEntries(GRUPOS);
+let DATA=[],META={},state={tipo:"pyme",ccaa:"ES11",sector:"",q:"",orden:"fin",shown:20};
+const $=id=>document.getElementById(id);
+const norm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const eur=n=>n==null?"—":(n>=1e6?(n/1e6).toLocaleString("es-ES",{maximumFractionDigits:1})+" M€":n>=1e3?Math.round(n/1e3).toLocaleString("es-ES")+" mil €":Math.round(n).toLocaleString("es-ES")+" €");
+const today=new Date(new Date().toISOString().slice(0,10));
+const daysLeft=f=>f?Math.round((new Date(f)-today)/864e5):null;
+const fdate=f=>f?new Date(f).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}):"";
+
+function regionCodes(c){return c.regiones.map(r=>(r.match(/^(ES\d*)/)||[])[1]).filter(Boolean);}
+function match(c,p){
+  const why=[];
+  // tipo
+  const benef=c.beneficiarios.join(" ");
+  if(p.tipo==="pyme"&&!/PYME/i.test(benef))return null;
+  if(p.tipo==="gran"&&!/GRAN EMPRESA/i.test(benef))return null;
+  why.push(p.tipo==="pyme"?"Para autónomos y pymes":"Para gran empresa");
+  // región
+  const codes=regionCodes(c);
+  if(codes.length){const ok=codes.some(k=>p.ccaa.startsWith(k)||k.startsWith(p.ccaa));if(!ok)return null;
+    const nat=codes.some(k=>k==="ES"||(k.length===3&&p.ccaa.startsWith(k)));why.push(nat&&!codes.some(k=>k.startsWith(p.ccaa))?"Ámbito nacional":"En "+ccaaName[p.ccaa]);}
+  else why.push("Sin región indicada");
+  // sector
+  const g=c.grupos||[];
+  if(p.sector){if(g.length&&!g.includes(p.sector))return null;why.push(g.length?"Tu sector":"Cualquier sector");}
+  // palabra clave
+  if(p.q){const t=norm(c.titulo+" "+c.finalidad+" "+c.organo);if(!norm(p.q).split(/\s+/).filter(Boolean).every(w=>t.includes(w)))return null;}
+  return why;
+}
+function deadlinePill(c){const d=daysLeft(c.fin);
+  if(d==null)return `<span class="pill p-ghost">${esc(c.textoFin?"Plazo según bases":"Plazo sin fecha")}</span>`;
+  if(d<0)return `<span class="pill p-ghost">Cerrada</span>`;
+  if(d<=7)return `<span class="pill p-urgent">Cierra en ${d} ${d===1?"día":"días"}</span>`;
+  if(d<=30)return `<span class="pill p-soon">Cierra en ${d} días</span>`;
+  return `<span class="pill p-ok">Hasta ${fdate(c.fin)}</span>`;}
+function cardHTML(c,why){
+  return `<article class="card"><div class="meta"><span class="code">BDNS ${esc(c.id)}</span>${c.fondosUE?'<span class="pill p-info">Fondos UE</span>':""}<span>${esc(c.nivel)}</span>${c.instrumento&&!/SUBVENCI/i.test(c.instrumento)?`<span class="pill p-ghost">${esc(c.instrumento.toLowerCase())}</span>`:""}</div>
+  <div style="min-width:0"><h3>${esc(c.titulo)}</h3><p class="org">${esc(c.organo)}</p></div>
+  <div class="side">${deadlinePill(c)}<span class="money">${eur(c.presupuesto)}</span><span class="note" style="font-size:.72rem">presupuesto total</span></div>
+  <div class="why">${why.map(w=>`<span class="pill p-ghost">✓ ${esc(w)}</span>`).join("")}</div>
+  <div class="links"><a href="${esc(c.ficha)}" target="_blank" rel="noopener">Ficha oficial BDNS ↗</a>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">Bases / sede electrónica ↗</a>`:""}</div></article>`;}
+function sortList(l,o){const k={fin:(a,b)=>(a.c.fin||"9999").localeCompare(b.c.fin||"9999"),dinero:(a,b)=>(b.c.presupuesto||0)-(a.c.presupuesto||0),nueva:(a,b)=>(b.c.recibida||"").localeCompare(a.c.recibida||"")}[o];return l.sort(k);}
+function findFor(p){return DATA.map(c=>({c,why:match(c,p)})).filter(x=>x.why&&(daysLeft(x.c.fin)==null||daysLeft(x.c.fin)>=0));}
+
+function renderFinder(){
+  const list=sortList(findFor(state),state.orden);
+  $("nRes").textContent=list.length.toLocaleString("es-ES");
+  const total=list.reduce((a,x)=>a+(x.c.presupuesto||0),0);
+  $("sumTxt").textContent=`ayudas abiertas para ti · ${eur(total)} en presupuesto conjunto`;
+  $("results").innerHTML=list.length?list.slice(0,state.shown).map(x=>cardHTML(x.c,x.why)).join(""):`<div class="empty">No hay ayudas abiertas con estos filtros ahora mismo. Prueba sin sector o sin palabra clave: cada día entran nuevas.</div>`;
+  $("btnMore").hidden=list.length<=state.shown;$("btnMore").textContent=`Ver más (${list.length-state.shown} restantes)`;
+}
+
+/* ---------- asesorías ---------- */
+const CLIENTES=[
+ {n:"Taller Hermanos Couto (ejemplo)",ccaa:"ES11",sec:"comercio",tipo:"pyme",tit:"Taller mecánico · 6 empleados"},
+ {n:"Panadería La Espiga (ejemplo)",ccaa:"ES41",sec:"industria",tipo:"pyme",tit:"Obrador y tienda · 4 empleados"},
+ {n:"Hotel Rural Valdeón (ejemplo)",ccaa:"ES41",sec:"hosteleria",tipo:"pyme",tit:"Turismo rural · 3 empleados"},
+ {n:"Clínica Fisio Levante (ejemplo)",ccaa:"ES52",sec:"sanidad",tipo:"pyme",tit:"Fisioterapia · autónoma"},
+ {n:"Agro Vegas del Guadiana (ejemplo)",ccaa:"ES43",sec:"agro",tipo:"pyme",tit:"Explotación agrícola · 12 empleados"},
+ {n:"Codea Software (ejemplo)",ccaa:"ES30",sec:"tic",tipo:"pyme",tit:"Desarrollo web · 9 empleados"},
+ {n:"Construcciones Arán (ejemplo)",ccaa:"ES24",sec:"construccion",tipo:"pyme",tit:"Reformas · 15 empleados"},
+ {n:"Moda Brisa (ejemplo)",ccaa:"ES61",sec:"comercio",tipo:"pyme",tit:"Tienda de ropa · 2 empleadas"}
+];
+let selCli=0;
+function cliMatches(cl){const sector=cl.sec;return {sector,list:sortList(findFor({tipo:cl.tipo,ccaa:cl.ccaa,sector,q:""}),"fin")};}
+function renderAsesorias(){
+  const rows=CLIENTES.map(cl=>({cl,...cliMatches(cl)}));
+  const tot=rows.reduce((a,r)=>a+r.list.length,0),urg=rows.reduce((a,r)=>a+r.list.filter(x=>{const d=daysLeft(x.c.fin);return d!=null&&d<=30}).length,0);
+  const opps=Math.round(tot*0.1),fee=opps*15000*0.05;
+  $("kpis").innerHTML=`<div class="kpi"><b>${tot}</b><span>oportunidades hoy en 8 clientes</span></div><div class="kpi"><b>${urg}</b><span>cierran en menos de 30 días</span></div><div class="kpi"><b>${opps}</b><span>si tramitas 1 de cada 10</span></div><div class="kpi"><b>${eur(fee)}</b><span>en comisiones, con ayuda media de 15.000 € y un 5% de comisión</span></div>`;
+  $("cliBody").innerHTML=rows.map((r,i)=>{const f=r.list[0]?.c;return `<tr data-i="${i}" class="${i===selCli?"sel":""}" tabindex="0"><td><b>${esc(r.cl.n.replace(" (ejemplo)",""))}</b><br><span class="note">${esc(r.cl.tit)}</span></td><td>${ccaaName[r.cl.ccaa]}</td><td class="note">${esc(grupoName[r.sector]||"—")}</td><td class="n"><b>${r.list.length}</b></td><td>${f?deadlinePill(f):"—"}</td></tr>`}).join("");
+  $("cliBody").querySelectorAll("tr").forEach(tr=>{const go=()=>{selCli=+tr.dataset.i;renderAsesorias()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter")go()}});
+  const r=rows[selCli];$("cliName").textContent=r.cl.n;$("cliSub").textContent=`${r.list.length} ayudas abiertas`;
+  $("cliResults").innerHTML=r.list.length?r.list.slice(0,4).map(x=>cardHTML(x.c,x.why)).join(""):`<div class="empty">Hoy no hay ayudas abiertas para este cliente.</div>`;
+  const top=r.list.slice(0,3);
+  $("emailPrev").innerHTML=`<p class="eyebrow" style="margin-bottom:6px">Así le llega el aviso al cliente, con la marca de la asesoría</p><p><b>Asunto:</b> ${top.length} ayudas para ${esc(r.cl.n.replace(" (ejemplo)",""))} esta semana</p><p style="margin-top:6px">${top.length?top.map(x=>`• ${esc(x.c.titulo.slice(0,90))}${x.c.titulo.length>90?"…":""} — ${x.c.fin?"cierra el "+fdate(x.c.fin):"plazo según bases"}`).join("<br>"):"Esta semana no hay ayudas nuevas para ti."}</p><p style="margin-top:6px">¿Quieres que la tramitemos? Responde a este email.</p>`;
+}
+
+/* ---------- router ---------- */
+const views=["buscar","asesorias"];
+function show(){const h=(location.hash||"#buscar").slice(1);const v=views.includes(h)?h:"buscar";
+  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));}
+addEventListener("hashchange",()=>{show();scrollTo(0,0)});
+document.querySelectorAll("[data-goto]").forEach(a=>a.onclick=e=>{e.preventDefault();$(a.dataset.goto).scrollIntoView({behavior:"smooth"})});
+
+/* ---------- init ---------- */
+let SECTORES=[];
+$("fCcaa").innerHTML=CCAA.map(([k,v])=>`<option value="${k}">${v}</option>`).join("");$("fCcaa").value=state.ccaa;
+$("segTipo").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.tipo=b.dataset.v;$("segTipo").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));state.shown=20;renderFinder()});
+$("fCcaa").onchange=e=>{state.ccaa=e.target.value;state.shown=20;renderFinder()};
+$("fSector").onchange=e=>{state.sector=e.target.value;state.shown=20;renderFinder()};
+$("fQ").oninput=e=>{state.q=e.target.value.trim();state.shown=20;renderFinder()};
+$("fOrden").onchange=e=>{state.orden=e.target.value;renderFinder()};
+$("btnMore").onclick=()=>{state.shown+=20;renderFinder()};
+show();
+fetch("datos/convocatorias.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+  META=j;DATA=j.convocatorias||[];
+  state.sector="";
+  $("fSector").innerHTML=`<option value="">Todos los sectores</option>`+GRUPOS.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");$("fSector").value=state.sector;
+  const upd=new Date(j.actualizado).toLocaleString("es-ES",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+  $("liveTxt").textContent=`Datos oficiales actualizados el ${upd} · ${DATA.length} ayudas abiertas para empresas`;
+  $("footUpd").textContent=`Última actualización: ${upd}.`;
+  renderFinder();renderAsesorias();
+}).catch(()=>{$("results").innerHTML=`<div class="empty">No se pudieron cargar los datos. Recarga la página en un momento.</div>`;$("liveTxt").textContent="Sin conexión con los datos";});
+</script>
+
+</body></html>

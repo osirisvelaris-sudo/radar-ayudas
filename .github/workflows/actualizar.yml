@@ -1,0 +1,45 @@
+# Cada día a las 6:00 (hora de Madrid, aprox.) descarga las ayudas nuevas de la BDNS
+# y publica la web en GitHub Pages. Gratis en repositorios públicos.
+name: Actualizar ayudas y publicar web
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Descargar convocatorias abiertas para empresas
+        run: node scripts/actualizar.mjs datos/convocatorias.json 2500
+      - name: Generar la web
+        run: node scripts/construir.mjs
+      - name: Guardar los datos en el repositorio
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add datos/convocatorias.json
+          git diff --cached --quiet || git commit -m "Datos del $(date +%F)"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
